@@ -88,7 +88,7 @@ router.get("/airtable/callback", async (req, res) => {
       expiresAt: new Date(Date.now() + tokens.expires_in * 1000),
       scope: tokens.scope,
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: "after" }
   );
 
   res.json({ airtableUserId, scope: tokens.scope });

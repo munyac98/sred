@@ -1,6 +1,9 @@
 const express = require("express");
 const connectDB = require("./db");
 const authRouter = require("./routes/auth");
+const syncRouter = require("./routes/sync");
+
+require("./workers/bases");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -8,6 +11,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
 app.use("/auth", authRouter);
+app.use("/sync", syncRouter);
 
 app.get("/", (req, res) => {
   res.json({ status: "Home!" });
