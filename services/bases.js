@@ -13,21 +13,6 @@ const BasesResponseSchema = z.object({
   offset: z.string().optional(),
 });
 
-function parseBases(data) {
-  const result = BasesResponseSchema.safeParse(data);
-  if (result.success) return result.data;
-
-  // fall back to per-item validation to salvage valid bases
-  const bases = (data.bases ?? []).reduce((acc, base) => {
-    const item = BaseSchema.safeParse(base);
-    if (item.success) return [...acc, item.data];
-    logger.warn({ baseId: base?.id, err: item.error.message }, "invalid base, skipping");
-    return acc;
-  }, []);
-
-  return { bases, offset: data.offset };
-}
-
 async function syncBases(client) {
   const allBases = [];
   let offset;
@@ -36,7 +21,7 @@ async function syncBases(client) {
   do {
     const params = offset ? `?offset=${offset}` : "";
     const data = await client.get(`/meta/bases${params}`);
-    const { bases, offset: nextOffset } = parseBases(data);
+    const { bases, offset: nextOffset } = BasesResponseSchema.parse(data);
 
     const ops = bases.map((base) => ({
       updateOne: {
