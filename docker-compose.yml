@@ -9,7 +9,6 @@ services:
       - .env
     volumes:
       - .:/app
-      - /app/node_modules
     depends_on:
       mongo:
         condition: service_healthy

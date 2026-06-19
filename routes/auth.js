@@ -1,5 +1,6 @@
 const { randomBytes, createHash } = require("crypto");
 const { Router } = require("express");
+const Token = require("../models/Token");
 
 const router = Router();
 
@@ -74,7 +75,23 @@ router.get("/airtable/callback", async (req, res) => {
 
   if (!response.ok) return res.status(response.status).json(tokens);
 
-  res.json(tokens);
+  const whoami = await fetch("https://api.airtable.com/v0/meta/whoami", {
+    headers: { Authorization: `Bearer ${tokens.access_token}` },
+  });
+  const { id: airtableUserId } = await whoami.json();
+
+  await Token.findOneAndUpdate(
+    { airtableUserId },
+    {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      expiresAt: new Date(Date.now() + tokens.expires_in * 1000),
+      scope: tokens.scope,
+    },
+    { upsert: true, new: true }
+  );
+
+  res.json({ airtableUserId, scope: tokens.scope });
 });
 
 // Step 3: refresh an expired access token

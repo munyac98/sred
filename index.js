@@ -1,4 +1,5 @@
 const express = require("express");
+const connectDB = require("./db");
 const authRouter = require("./routes/auth");
 
 const app = express();
@@ -12,6 +13,8 @@ app.get("/", (req, res) => {
   res.json({ status: "Home!" });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 });
