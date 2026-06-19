@@ -3,7 +3,7 @@ const connectDB = require("./db");
 const authRouter = require("./routes/auth");
 const syncRouter = require("./routes/sync");
 
-require("./workers/bases");
+require("./workers/schema");
 
 const app = express();
 const PORT = process.env.PORT || 3000;

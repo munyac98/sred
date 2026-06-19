@@ -1,6 +1,7 @@
 const { Worker } = require("bullmq");
 const { createAirtableClient } = require("../lib/airtable");
 const { syncBases } = require("../services/bases");
+const { syncTables } = require("../services/tables");
 const logger = require("../lib/logger");
 
 const connection = {
@@ -9,24 +10,25 @@ const connection = {
 };
 
 const worker = new Worker(
-  "bases",
+  "schema",
   async (job) => {
     const { airtableUserId } = job.data;
     const log = logger.child({ jobId: job.id, airtableUserId });
 
-    log.info("bases sync started");
+    log.info("schema sync started");
 
     const client = await createAirtableClient(airtableUserId);
-    return syncBases(client);
+    await syncBases(client);
+    await syncTables(client);
   },
   { connection, prefix: "{sred}" }
 );
 
 worker.on("completed", (job) =>
-  logger.info({ jobId: job.id }, "bases sync completed")
+  logger.info({ jobId: job.id }, "schema sync completed")
 );
 worker.on("failed", (job, err) =>
-  logger.error({ jobId: job.id, err: err.message }, "bases sync failed")
+  logger.error({ jobId: job.id, err: err.message }, "schema sync failed")
 );
 
 module.exports = worker;
