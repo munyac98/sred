@@ -2,6 +2,7 @@ const { Worker } = require("bullmq");
 const { createAirtableClient } = require("../lib/airtable");
 const { syncBases } = require("../services/bases");
 const { syncTables } = require("../services/tables");
+const { ticketsQueue, enqueue } = require("../lib/queue");
 const logger = require("../lib/logger");
 
 const connection = {
@@ -20,6 +21,9 @@ const worker = new Worker(
     const client = await createAirtableClient(airtableUserId);
     await syncBases(client);
     await syncTables(client);
+
+    await enqueue(ticketsQueue, "syncTickets", airtableUserId);
+    log.info("tickets sync enqueued");
   },
   { connection, prefix: "{sred}" }
 );
