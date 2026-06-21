@@ -2,6 +2,7 @@ const { z } = require("zod");
 const Base = require("../models/Base");
 const logger = require("../lib/logger");
 
+// checks the airtable api response is shaped how we expect before we use it
 const BaseSchema = z.object({
   id: z.string(),
   name: z.string(),
