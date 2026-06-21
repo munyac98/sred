@@ -49,7 +49,10 @@ async function syncTableTickets(client, baseId, tableId) {
       total += records.length;
     }
 
-    logger.info({ baseId, tableId, page, count: records.length, total }, "tickets page synced");
+    logger.info(
+      { baseId, tableId, page, count: records.length, total },
+      "tickets page synced",
+    );
 
     offset = nextOffset;
     page++;

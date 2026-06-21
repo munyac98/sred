@@ -7,10 +7,11 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "dependencies": {
     "bullmq": "^5.79.0",
+    "cheerio": "^1.2.0",
     "express": "^5.2.1",
     "mongoose": "^9.7.1",
     "pino": "^10.3.1",

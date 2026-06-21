@@ -5,6 +5,7 @@ const syncRouter = require("./routes/sync");
 
 require("./workers/schema");
 require("./workers/tickets");
+require("./workers/revisions");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
