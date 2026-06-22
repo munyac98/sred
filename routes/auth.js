@@ -1,16 +1,17 @@
 const { randomBytes, createHash } = require("crypto");
 const { Router } = require("express");
 const Token = require("../models/Token");
+const { getAuthCookie } = require("../lib/getAuthCookie");
 
 const router = Router();
 
 const CLIENT_ID = process.env.AIRTABLE_CLIENT_ID;
 const CLIENT_SECRET = process.env.AIRTABLE_CLIENT_SECRET;
 const REDIRECT_URI = process.env.AIRTABLE_REDIRECT_URI;
-const SCOPE = process.env.AIRTABLE_SCOPE || "data.records:read data.records:write";
+const SCOPE =
+  process.env.AIRTABLE_SCOPE || "data.records:read data.records:write";
 const AIRTABLE_URL = "https://airtable.com";
 
-// In-memory store for PKCE state — keyed by `state` param, expires ~10 min
 const authorizationCache = {};
 
 function generatePKCE() {
@@ -62,7 +63,8 @@ router.get("/airtable/callback", async (req, res) => {
 
   if (CLIENT_SECRET) {
     headers["Authorization"] =
-      "Basic " + Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString("base64");
+      "Basic " +
+      Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString("base64");
   }
 
   const response = await fetch(`${AIRTABLE_URL}/oauth2/v1/token`, {
@@ -88,7 +90,7 @@ router.get("/airtable/callback", async (req, res) => {
       expiresAt: new Date(Date.now() + tokens.expires_in * 1000),
       scope: tokens.scope,
     },
-    { upsert: true, returnDocument: "after" }
+    { upsert: true, returnDocument: "after" },
   );
 
   res.json({ airtableUserId, scope: tokens.scope });
@@ -97,7 +99,8 @@ router.get("/airtable/callback", async (req, res) => {
 // Step 3: refresh an expired access token
 router.post("/airtable/refresh", async (req, res) => {
   const { refresh_token } = req.body;
-  if (!refresh_token) return res.status(400).json({ error: "missing refresh_token" });
+  if (!refresh_token)
+    return res.status(400).json({ error: "missing refresh_token" });
 
   const body = new URLSearchParams({
     grant_type: "refresh_token",
@@ -108,7 +111,8 @@ router.post("/airtable/refresh", async (req, res) => {
 
   if (CLIENT_SECRET) {
     headers["Authorization"] =
-      "Basic " + Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString("base64");
+      "Basic " +
+      Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString("base64");
   }
 
   const response = await fetch(`${AIRTABLE_URL}/oauth2/v1/token`, {
@@ -122,6 +126,17 @@ router.post("/airtable/refresh", async (req, res) => {
   if (!response.ok) return res.status(response.status).json(tokens);
 
   res.json(tokens);
+});
+
+// Scraping cookies: opens a browser for the user to log in, then captures and
+// persists the Airtable session cookies (see lib/getAuthCookie for the why).
+router.get("/airtable/cookie", async (req, res) => {
+  const { airtableUserId } = req.query;
+  if (!airtableUserId)
+    return res.status(400).json({ error: "missing airtableUserId" });
+
+  await getAuthCookie(airtableUserId);
+  res.json({ ok: true });
 });
 
 module.exports = router;

@@ -17,10 +17,6 @@ app.use("/auth", authRouter);
 app.use("/sync", syncRouter);
 app.use("/api", collectionsRouter);
 
-app.get("/", (req, res) => {
-  res.json({ status: "Home!" });
-});
-
 connectDB().then(() => {
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
