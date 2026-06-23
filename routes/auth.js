@@ -1,7 +1,6 @@
 const { randomBytes, createHash } = require("crypto");
 const { Router } = require("express");
 const Token = require("../models/Token");
-const { getAuthCookie } = require("../lib/getAuthCookie");
 
 const router = Router();
 
@@ -128,15 +127,12 @@ router.post("/airtable/refresh", async (req, res) => {
   res.json(tokens);
 });
 
-// Scraping cookies: opens a browser for the user to log in, then captures and
-// persists the Airtable session cookies (see lib/getAuthCookie for the why).
-router.get("/airtable/cookie", async (req, res) => {
-  const { airtableUserId } = req.query;
-  if (!airtableUserId)
-    return res.status(400).json({ error: "missing airtableUserId" });
-
-  await getAuthCookie(airtableUserId);
-  res.json({ ok: true });
+router.get("/status", async (req, res) => {
+  const token = await Token.findOne({}, "airtableUserId").lean();
+  res.json({
+    connected: !!token,
+    airtableUserId: token?.airtableUserId || null,
+  });
 });
 
 module.exports = router;

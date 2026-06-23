@@ -1,1 +1,77 @@
-<router-outlet />
+<mat-toolbar color="primary">Airtable Explorer</mat-toolbar>
+
+<div class="page">
+  <div class="connection">
+    @if (status()?.connected) {
+      <span class="status ok">Connected: {{ status()?.airtableUserId }}</span>
+    } @else {
+      <span class="status muted">Not connected</span>
+    }
+
+    <a mat-flat-button color="primary" href="/auth/airtable" target="_blank">
+      {{ status()?.connected ? 'Reconnect' : 'Connect Airtable' }}
+    </a>
+  </div>
+
+  <div class="actions">
+    <span class="label">Sync:</span>
+    @for (type of syncTypes; track type) {
+      <button mat-stroked-button (click)="sync(type)">{{ type }}</button>
+    }
+  </div>
+
+  <div class="controls">
+    <mat-form-field>
+      <mat-label>Integration</mat-label>
+      <mat-select [(ngModel)]="integration">
+        @for (i of integrations; track i) {
+          <mat-option [value]="i">{{ i }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>User</mat-label>
+      <mat-select [ngModel]="user()" (ngModelChange)="user.set($event)">
+        <mat-option [value]="''">All Users</mat-option>
+        @for (u of users(); track u.value) {
+          <mat-option [value]="u.value">{{ u.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Entity</mat-label>
+      <mat-select [ngModel]="collection()" (ngModelChange)="load($event)">
+        @for (c of collections; track c) {
+          <mat-option [value]="c">{{ c }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Search</mat-label>
+      <input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" />
+    </mat-form-field>
+  </div>
+
+  <div class="crumbs">
+    @for (crumb of crumbs(); track $index; let last = $last; let i = $index) {
+      @if (last) {
+        <span class="current">{{ crumb.label }}</span>
+      } @else {
+        <button mat-button (click)="goTo(i)">{{ crumb.label }}</button>
+        <span class="sep">›</span>
+      }
+    }
+  </div>
+
+  <ag-grid-angular
+    [rowData]="rowData()"
+    [columnDefs]="columnDefs()"
+    [defaultColDef]="defaultColDef"
+    [quickFilterText]="filterText()"
+    [rowStyle]="rowStyle()"
+    (rowClicked)="onRowClick($event)"
+  />
+</div>

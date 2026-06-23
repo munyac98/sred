@@ -3,6 +3,7 @@ const Base = require("../models/Base");
 const Table = require("../models/Table");
 const Ticket = require("../models/Ticket");
 const Revision = require("../models/Revision");
+const User = require("../models/User");
 
 const router = Router();
 
@@ -16,6 +17,7 @@ const models = {
   tables: Table,
   tickets: Ticket,
   revisions: Revision,
+  users: User,
 };
 
 const MAX_PAGE_SIZE = 50;

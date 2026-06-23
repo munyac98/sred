@@ -7,6 +7,7 @@ const collectionsRouter = require("./routes/collections");
 require("./workers/schema");
 require("./workers/tickets");
 require("./workers/revisions");
+require("./workers/users");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
