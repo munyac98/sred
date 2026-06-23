@@ -1,6 +1,4 @@
-# Airtable Explorer
-
-Connects to Airtable, pulls your bases, tables, tickets, and revision history into a local database, and shows them in a searchable table.
+Connects to Airtable, pulls bases, tables, tickets, and revision history into a mongo local database.
 
 ## Before you start
 
@@ -45,9 +43,3 @@ Revision history needs an Airtable login that has to happen in a real browser wi
    ```
 2. A browser window opens. Log in to Airtable (including any 2 factor code).
 3. Once you are logged in it saves automatically. Now the **revisions** sync will work.
-
-## Good to know
-
-- **Users sync will not return data on this account.** Airtable blocks it because the test account belongs to more than one organization and there is no admin access to pick one. The code is there, it just cannot run on this account. Everything else works.
-- The table does not auto refresh after a sync. Switch the **Entity** dropdown or refresh the page to see new data.
-- The login window for revision history can close early if 2 factor takes a while. If revisions fail, just run the cookie step again.
