@@ -11,6 +11,7 @@ You need:
 1. From the project folder, make sure `.env` is present (copy `.env.example` to `.env` and fill in the Airtable values if needed).
 2. Run:
    ```
+   npm install
    docker compose up -d --build
    ```
 3. Once it is up, open:
